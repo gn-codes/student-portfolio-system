@@ -1,6 +1,6 @@
 # Student Portfolio & Career Development System
 
-A Laravel web app where students build a portfolio, track skills, see skill gaps and get **explainable, rule-based career matches**, with two **optional Gemini AI** features that keep a human in control.
+A Laravel web app where students build a portfolio, track skills, see skill gaps and get **explainable, rule-based career matches**, with two **optional AI** features that keep a human in control.
 
 Personal project. All names and records shown are fictional.
 
@@ -8,7 +8,7 @@ Personal project. All names and records shown are fictional.
 
 ## Highlights
 - **Transparent matching:** every score shows why, which skills are met or missing, and which projects demonstrate them ([rules](docs/MATCHING.md)). AI never ranks students.
-- **AI career drafting (Admin):** Gemini drafts a career and its skill requirements; nothing is saved until the Admin reviews and approves it.
+- **AI career drafting (Admin):** AI drafts a career and its skill requirements; nothing is saved until the Admin reviews and approves it.
 - **AI portfolio feedback (Student):** the student sees the exact text to be sent and must consent first.
 - **Privacy and access control:** Admin and Student roles, per-item public visibility, private file uploads, audit log.
 
@@ -44,7 +44,7 @@ The AI screenshots use sample responses for illustration.
 **Interface:** responsive side menu, Light / Dark / device theme, account settings page.
 
 ## Tech stack
-PHP 8.3+, Laravel 13, MySQL/MariaDB (or SQLite), Blade, Bootstrap 5, vanilla JavaScript, Chart.js, DomPDF, Google Gemini API (optional), PHPUnit.
+PHP 8.3+, Laravel 13, MySQL/MariaDB (or SQLite), Blade, Bootstrap 5, vanilla JavaScript, Chart.js, DomPDF, an external AI API (optional), PHPUnit.
 
 Node.js is not needed: Bootstrap and Chart.js are included in `public/vendor`.
 
@@ -98,21 +98,17 @@ All use your `DEMO_PASSWORD`. The demo seeder refuses to run when `APP_ENV=produ
 Without a key, both AI features are hidden and everything else works.
 
 1. Create your own key at https://aistudio.google.com/apikey.
-2. Add it to `.env` only:
-   ```env
-   GEMINI_API_KEY=your-own-key
-   GEMINI_MODEL=gemini-3.5-flash
-   ```
+2. Put it in `.env` only, in the AI key line at the end of the file (copied from `.env.example`).
 3. Run `php artisan config:clear` and restart the server.
 
-| Feature | What is sent to Google | Safeguards |
+| Feature | What is sent to the AI provider (Google) | Safeguards |
 |---|---|---|
 | Career suggestion (Admin) | Career title and skill catalogue names | Admin edits and approves; new careers stay hidden until published |
 | Portfolio feedback (Student) | Headline, about-me, program, skills, project text, achievement titles | Preview and consent; account name, email, school, dates, links and files left out; best-effort masking; 5 requests per 10 minutes; changes nothing |
 
-Requests ask Gemini not to store the interaction (`store: false`), AI answers are validated and escaped before display, and the audit log records that a request happened, not its content.
+Requests ask the AI service not to store the interaction (`store: false`), AI answers are validated and escaped before display, and the audit log records that a request happened, not its content.
 
-**Use fictional data only.** On the free tier Google may use submitted content to improve its products and human reviewers may read it, the API is for users 18 or older, and usage limits apply. See the [Gemini API terms](https://ai.google.dev/gemini-api/terms).
+**Use fictional data only.** On the free tier Google may use submitted content to improve its products and human reviewers may read it, the API is for users 18 or older, and usage limits apply. See the [AI API terms](https://ai.google.dev/gemini-api/terms).
 
 ## Admin commands
 - Setup without demo data: `php artisan migrate`, `php artisan db:seed --class=CatalogueSeeder`, `php artisan app:create-admin`
@@ -123,7 +119,7 @@ Requests ask Gemini not to store the interaction (`store: false`), AI answers ar
 ```powershell
 php artisan test
 ```
-Uses in-memory SQLite (needs `pdo_sqlite`) and a faked Gemini API. Do not run after `php artisan config:cache`. Details in [TESTING.md](TESTING.md).
+Uses in-memory SQLite (needs `pdo_sqlite`) and a faked AI API. Do not run after `php artisan config:cache`. Details in [TESTING.md](TESTING.md).
 
 ## Limitations
 - Built for local use and demonstration; it has not been hardened or tested for production hosting.
@@ -157,7 +153,7 @@ Uses in-memory SQLite (needs `pdo_sqlite`) and a faked Gemini API. Do not run af
 | Connection refused / access denied | Start MySQL and check `.env` |
 | No application encryption key | `php artisan key:generate` |
 | `.env` change ignored | `php artisan config:clear`, restart server |
-| No AI buttons | Set `GEMINI_API_KEY`, clear config, restart |
+| No AI buttons | Add the AI key to `.env`, clear config, restart |
 | AI cannot connect (`cURL error 60` in the log) | Set `curl.cainfo` in php.ini to a CA bundle; do not disable certificate checks |
 
 ## Third-party

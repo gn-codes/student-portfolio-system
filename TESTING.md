@@ -4,16 +4,16 @@
 ```
 php artisan test
 ```
-48 tests, 406 assertions, all passing on 2026-12-05 (Linux, PHP 8.3.6, in-memory SQLite). The Gemini API is always faked in tests, so they need no key and make no external requests.
+48 tests, 406 assertions, all passing on 2026-12-05 (Linux, PHP 8.3.6, in-memory SQLite). The AI API is always faked in tests, so they need no key and make no external requests.
 
 ## Browser checks (developer)
-Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, project create/delete, calibration, one-time link, password change, deactivation, menu, drawer and themes. The AI screens were checked with a local stand-in for Gemini.
+Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, project create/delete, calibration, one-time link, password change, deactivation, menu, drawer and themes. The AI screens were checked with a local stand-in for the AI service.
 
 ## Manual checks by the project owner (Windows 11, XAMPP, MariaDB)
 - Installation, migrations and demo data.
 - Admin and Student dashboards; creating a student and setting the password with a one-time link.
 - A Student opening `/admin` gets 403; a deactivated account can no longer log in.
-- AI career suggestion with the real Gemini API: draft, partial approval, publish, visible to a student.
+- AI career suggestion with the real AI API: draft, partial approval, publish, visible to a student.
 
 ## Not tested
 Apache hosting, production deployment, browsers other than Chromium-based ones, real phones, and AI Portfolio Feedback against the live API. Laravel skips CSRF checks in automated tests.
@@ -129,7 +129,7 @@ Apache hosting, production deployment, browsers other than Chromium-based ones, 
 | T52 | Log in as nico and pia; open Matches | Top: Junior Civil Engineer and Front Office Associate, Strong | Passed |
 
 ## AI career suggestions (optional)
-These need your own `GEMINI_API_KEY` to try live.
+These need your own AI key to try live.
 
 | ID | Scenario | Expected result | Result |
 |---|---|---|---|

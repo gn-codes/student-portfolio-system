@@ -1,5 +1,5 @@
 # Career matching rules
-Code: `app/Services/CareerMatcher.php`. No AI or external service takes part in matching. (The optional Gemini feature only helps the Admin draft catalogue entries, which are reviewed before saving.)
+Code: `app/Services/CareerMatcher.php`. No AI or external service takes part in matching. (The optional AI feature only helps the Admin draft catalogue entries, which are reviewed before saving.)
 
 Levels: 1 Beginner, 2 Basic, 3 Intermediate, 4 Advanced.
 

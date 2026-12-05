@@ -1,6 +1,6 @@
 <form class="card card-body mb-3 border-primary" method="POST" action="{{ route('admin.careers.suggest') }}">
     @csrf
-    <h2 class="h5">Suggest with AI <span class="badge text-bg-primary">Gemini</span></h2>
+    <h2 class="h5">Suggest with AI <span class="badge text-bg-primary">AI</span></h2>
     <p class="small text-muted mb-2">Drafts a description and skill requirements for you to review. Nothing is saved until you approve it.
         Only the career title and skill catalogue names are sent to Google, so do not type personal information.</p>
     <div class="row g-2">

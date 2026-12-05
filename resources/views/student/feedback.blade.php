@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'AI Portfolio Feedback')
 @section('content')
-<h1 class="h3 mb-1">AI Portfolio Feedback <span class="badge text-bg-primary fs-6">Gemini</span></h1>
+<h1 class="h3 mb-1">AI Portfolio Feedback <span class="badge text-bg-primary fs-6">AI</span></h1>
 <p class="text-muted">Tips on how to present your portfolio better. It does not change your portfolio or your career match scores.</p>
 
 @if ($result)
@@ -33,7 +33,7 @@
             @csrf
             <label class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" name="consent" value="1" required>
-                I am 18 or older and I agree to send the text above to Google Gemini. On the free tier Google may use it to
+                I am 18 or older and I agree to send the text above to the AI provider (Google). On the free tier Google may use it to
                 improve its products, and human reviewers may read it.
             </label>
             <button class="btn btn-primary">{{ $result ? 'Get new feedback' : 'Get feedback' }}</button>

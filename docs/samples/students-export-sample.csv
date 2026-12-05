@@ -1,0 +1,7 @@
+Name,Email,Status,Created
+"Demo Student Alex",alex@example.com,Active,2026-12-04
+"Demo Student Bea",bea@example.com,Active,2026-12-04
+"Demo Student Carlo",carlo@example.com,Active,2026-12-04
+"Demo Student Dana (incomplete)",dana@example.com,Active,2026-12-04
+"Demo Student Eli (inactive)",eli@example.com,Inactive,2026-12-04
+"Demo Student Fae (pending)",fae@example.com,"Pending approval",2026-12-04

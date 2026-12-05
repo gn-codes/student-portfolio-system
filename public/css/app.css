@@ -1,0 +1,37 @@
+.card { border-radius: .75rem; }
+.stat { font-size: 2rem; font-weight: 600; }
+.chart-box { position: relative; height: 260px; }
+td { overflow-wrap: break-word; }
+
+/* Page shell: top bar, side menu, content */
+:root { --topbar-height: 3.5rem; }
+body { background: var(--bs-tertiary-bg); }
+.topbar { position: sticky; top: 0; z-index: 1030; height: var(--topbar-height); display: flex; align-items: center; gap: .75rem;
+    padding: 0 .75rem; background: var(--bs-body-bg); border-bottom: 1px solid var(--bs-border-color); }
+.brand { font-weight: 600; font-size: 1.15rem; color: var(--bs-emphasis-color); text-decoration: none; }
+.btn-icon { display: inline-flex; padding: .5rem; border: 0; border-radius: 50%; }
+.btn-icon:hover { background: var(--bs-secondary-bg); }
+.icon { width: 1.4rem; height: 1.4rem; flex: none; }
+.shell { display: flex; align-items: flex-start; }
+.content { flex: 1; min-width: 0; }
+.sidebar { --bs-offcanvas-width: 16rem; }
+.sidebar-nav { width: 100%; overflow-y: auto; padding: .5rem; }
+.sidebar-group + .sidebar-group { border-top: 1px solid var(--bs-border-color); margin-top: .5rem; padding-top: .5rem; }
+.sidebar-heading { padding: .25rem .75rem; font-weight: 600; }
+.sidebar-link { display: flex; align-items: center; gap: 1.1rem; padding: .5rem .75rem; border-radius: .6rem;
+    color: var(--bs-body-color); text-decoration: none; }
+.sidebar-link:hover { background: var(--bs-secondary-bg); }
+.sidebar-link.active { background: var(--bs-secondary-bg); font-weight: 600; }
+
+@media (min-width: 992px) {
+    .sidebar { position: sticky; top: var(--topbar-height); width: 15rem; flex: none; height: calc(100vh - var(--topbar-height));
+        display: flex; background: var(--bs-body-bg) !important; border-right: 1px solid var(--bs-border-color); }
+    .sidebar-mini .sidebar { width: 5.5rem; }
+    .sidebar-mini .sidebar-nav { padding: .25rem; scrollbar-width: thin; }
+    .sidebar-mini .sidebar-heading { display: none; }
+    .sidebar-mini .sidebar-link { flex-direction: column; gap: .25rem; padding: .6rem .1rem; font-size: .68rem; text-align: center; }
+    .sidebar-mini .sidebar-group + .sidebar-group { margin-top: .25rem; padding-top: .25rem; }
+}
+
+[data-bs-theme="dark"] .btn-outline-primary { --bs-btn-color: #6ea8fe; --bs-btn-border-color: #6ea8fe; }
+.text-wrap-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow-y: auto; }

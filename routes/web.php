@@ -61,6 +61,13 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::get('/preview', [$portfolio, 'preview'])->name('preview');
     Route::get('/feedback', [Student\FeedbackController::class, 'show'])->name('feedback');
     Route::post('/feedback', [Student\FeedbackController::class, 'store'])->middleware('throttle:5,10,ai-feedback')->name('feedback.request');
+    Route::get('/resume', [Student\ResumeController::class, 'edit'])->name('resume');
+    Route::put('/resume', [Student\ResumeController::class, 'save'])->name('resume.save');
+    Route::get('/resume/preview', [Student\ResumeController::class, 'preview'])->name('resume.preview');
+    Route::get('/resume/pdf', [Student\ResumeController::class, 'pdf'])->name('resume.pdf');
+    Route::get('/resume/review', [Student\ResumeReviewController::class, 'show'])->name('review');
+    Route::post('/resume/review/upload', [Student\ResumeReviewController::class, 'upload'])->middleware('throttle:10,10,ai-review-upload')->name('review.upload');
+    Route::post('/resume/review', [Student\ResumeReviewController::class, 'store'])->middleware('throttle:10,10,ai-review')->name('review.request');
     Route::get('/calibrate', [$portfolio, 'calibrate'])->name('calibrate');
     Route::put('/calibrate', [$portfolio, 'saveCalibration'])->name('calibrate.save');
     Route::get('/careers', [$portfolio, 'careers'])->name('careers');
@@ -74,6 +81,7 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::resource('skills', Student\SkillController::class)->except('show');
     Route::resource('projects', Student\ProjectController::class)->except('show');
     Route::resource('achievements', Student\AchievementController::class)->except('show');
+    Route::resource('experience', Student\ExperienceController::class)->except('show')->parameters(['experience' => 'experience']);
     Route::resource('goals', Student\GoalController::class)->except('show');
     Route::resource('activities', Student\ActivityController::class)->except('show');
 });

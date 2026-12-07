@@ -38,6 +38,16 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN ? 'admin.dashboard' : 'student.dashboard';
     }
 
+    public function resume()
+    {
+        return $this->hasOne(Resume::class);
+    }
+
+    public function workExperiences()
+    {
+        return $this->hasMany(WorkExperience::class);
+    }
+
     public function profile()
     {
         return $this->hasOne(StudentProfile::class);

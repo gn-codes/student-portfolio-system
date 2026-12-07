@@ -17,7 +17,8 @@
         'My portfolio' => [
             'Education' => ['student.academics.index', 'book'], 'Skills' => ['student.skills.index', 'star'],
             'Projects' => ['student.projects.index', 'folder'], 'Achievements' => ['student.achievements.index', 'award'],
-            'Preview' => ['student.preview', 'eye'],
+            'Experience' => ['student.experience.index', 'briefcase'], 'Preview' => ['student.preview', 'eye'],
+            'Resume' => ['student.resume', 'file'],
         ],
         'Career' => [
             'Careers' => ['student.careers', 'briefcase'], 'Matches' => ['student.matches', 'target'],
@@ -34,6 +35,7 @@
     ]);
     if ($user?->isStudent() && \App\Services\GeminiClient::enabled()) {
         $menu['My portfolio']['AI Feedback'] = ['student.feedback', 'message'];
+        $menu['My portfolio']['AI Resume Review'] = ['student.review', 'check'];
     }
     if ($user) {
         $menu['Account'] = ['Settings' => ['account', 'gear']];

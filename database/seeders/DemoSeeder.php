@@ -35,6 +35,11 @@ class DemoSeeder extends Seeder
         $this->student($alex, 'Aspiring web developer', ['PHP' => 3, 'JavaScript' => 3, 'HTML and CSS' => 4, 'SQL' => 2, 'Git' => 1, 'Teamwork' => 3],
             ['Building software'], ['Software Development'], 'Web Developer', 'Sample Library Tracker');
 
+        if (! $alex->workExperiences()->exists()) {
+            $alex->workExperiences()->create(['role' => 'Student Assistant', 'organization' => 'Sample Computer Laboratory',
+                'start_date' => '2025-08-01', 'end_date' => '2025-12-15', 'description' => 'Fictional demo entry: helped classmates with lab software.']);
+        }
+
         // Different skills and preferences.
         $bea = $this->account('Demo Student Bea', 'bea@example.com', $password);
         $this->student($bea, 'Design student who enjoys research', ['UI Design' => 3, 'User Research' => 2, 'Graphic Design' => 4, 'Communication' => 3, 'HTML and CSS' => 2],

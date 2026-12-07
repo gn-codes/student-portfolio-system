@@ -4,19 +4,21 @@
 ```
 php artisan test
 ```
-48 tests, 406 assertions, all passing on 2026-12-05 (Linux, PHP 8.3.6, in-memory SQLite). The AI API is always faked in tests, so they need no key and make no external requests.
+67 tests, 562 assertions, all passing on 2026-12-07 (Linux, PHP 8.3.6, in-memory SQLite). The AI API is always faked in tests, so they need no key and make no external requests.
 
 ## Browser checks (developer)
-Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, project create/delete, calibration, one-time link, password change, deactivation, menu, drawer and themes. The AI screens were checked with a local stand-in for the AI service.
+Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, project create/delete, calibration, one-time link, password change, deactivation, menu, drawer and themes. The AI screens, the Resume Builder and the resume upload were checked with a local stand-in for the AI service.
 
 ## Manual checks by the project owner (Windows 11, XAMPP, MariaDB)
 - Installation, migrations and demo data.
 - Admin and Student dashboards; creating a student and setting the password with a one-time link.
 - A Student opening `/admin` gets 403; a deactivated account can no longer log in.
 - AI career suggestion with the real AI API: draft, partial approval, publish, visible to a student.
+- Resume Builder: saving, preview and PDF download (the Download PDF button appears only after saving).
+- AI Resume Review with the real AI API, using the saved resume and a PDF made by the Resume Builder (PDF reading needed `smalot/pdfparser`), on 2026-12-07. Fictional data only.
 
 ## Not tested
-Apache hosting, production deployment, browsers other than Chromium-based ones, real phones, and AI Portfolio Feedback against the live API. Laravel skips CSRF checks in automated tests.
+Apache hosting, production deployment, browsers other than Chromium-based ones, real phones, AI Portfolio Feedback against the live API, reading a Word (.docx) resume made by Word itself, and PDF files from other tools or scanned PDFs. Laravel skips CSRF checks in automated tests.
 
 ## Scenarios
 "Passed" means the developer's automated or browser run. "Not automated" means the scenario is a manual check that has no recorded result.
@@ -160,8 +162,39 @@ Try T63 with your own key and fictional data only.
 | T66 | Guest, Admin, or no API key | Not accessible; menu item hidden without key | Passed |
 | T67 | Request more than 5 times in 10 minutes | Blocked (429) | Passed (faked) |
 
+## Resume Builder
+Menu → **Resume**. No AI is used.
+
+| ID | Scenario | Expected result | Result |
+|---|---|---|---|
+| T68 | Open Resume as alex for the first time | Headline and summary suggested from profile; nothing saved yet | Passed |
+| T69 | Save, view the preview, download the PDF | Own records only; PDF opens and is readable | Passed (PDF also read by eye); owner also saw the Download PDF button after saving |
+| T70 | Untick a project and experience; leave email unticked | Left out of preview and PDF; email hidden | Passed |
+| T71 | Try another student's record ID, javascript: link, bad template | Rejected | Passed |
+| T72 | Type a script tag in the summary | Shown as text | Passed |
+| T73 | Add, edit, delete Experience; another student opens its URL | Works for the owner; 404 for others | Passed |
+| T74 | Open Resume as Admin or logged out | 403 or login | Passed |
+
+## AI Resume Review (optional)
+Try T75 with your own key and fictional data only.
+
+| ID | Scenario | Expected result | Result |
+|---|---|---|---|
+| T75 | Save a resume, open AI Resume Review, tick consent, review with a career | Review and career fit shown; resume unchanged | Passed manually with the live API (owner, 2026-12-07) |
+| T76 | Send without consent, with too little or too much pasted text, or with no saved resume | Nothing sent; message shown | Passed |
+| T77 | Paste text with an email, phone number, link and your name | Replaced before sending | Passed (faked) |
+| T78 | Saved resume review | Name, email, phone, location, links, school not sent | Passed (faked) |
+| T79 | Guest, Admin, no API key | Not accessible; menu item hidden | Passed |
+| T80 | Service error or limit; more than 10 requests in 10 minutes | Plain message; blocked (429) | Passed (faked) |
+| T81 | Upload a .docx or .txt resume, then review | Text appears in the box with email, phone and name replaced; nothing sent until consent | Passed (faked); a real Word file was not tried |
+| T82 | Upload a .php file, a file over 2 MB, a fake .docx, an image-only or too short file | Rejected with a message | Passed |
+| T83 | Upload a PDF | Works only if `smalot/pdfparser` is installed; otherwise a clear message | Passed manually (owner, PDF made by the Resume Builder, 2026-12-07); other PDFs not tried |
+| T84 | A resume line "Student Assistant" when the account name contains the word Student (as in the demo accounts) | Common words like Student and Assistant are not replaced; the name still is | Passed |
+
 ## Known limitations
 - AI suggestions need internet and your own key, can be wrong, and are subject to Google's limits.
 - No email: password links are handed over manually.
 - No CSV import (not part of the brief).
+- AI Resume Review masking is best effort: street addresses and ID numbers are not detected, so check the text before sending.
+- PDF resume upload needs the optional package `smalot/pdfparser`; scanned PDFs cannot be read.
 - No pagination on match results; intended for a small career catalogue.

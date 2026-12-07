@@ -34,7 +34,7 @@ class StudentTest extends TestCase
     {
         foreach (['alex', 'dana'] as $name) {
             $this->actingAs($this->user($name));
-            foreach (['/student', '/student/profile', '/student/calibrate', '/student/matches', '/student/careers', '/student/preview', '/account',
+            foreach (['/student', '/student/profile', '/student/calibrate', '/student/matches', '/student/careers', '/student/preview', '/student/resume', '/student/experience', '/student/experience/create', '/account',
                 '/student/academics', '/student/skills', '/student/projects', '/student/achievements', '/student/goals', '/student/activities',
                 '/student/academics/create', '/student/skills/create', '/student/projects/create', '/student/achievements/create', '/student/goals/create', '/student/activities/create'] as $url) {
                 $this->get($url)->assertOk();

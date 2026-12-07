@@ -43,7 +43,7 @@ class GeminiPortfolioFeedback
             ->map(fn ($a) => $a->title.' ('.$a->type.')')->implode('; ');
         $lines[] = 'Achievements and certificates: '.($achievements ?: '(none)');
 
-        return $this->mask(implode("\n", $lines), $student);
+        return PrivacyMask::apply(implode("\n", $lines), $student);
     }
 
     public function hasEnough(User $student): bool
@@ -83,22 +83,6 @@ class GeminiPortfolioFeedback
         ]);
 
         return $this->clean($data);
-    }
-
-    private function mask(string $content, User $student): string
-    {
-        $content = preg_replace('/[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+/u', '[email removed]', $content);
-        $content = preg_replace('~(https?://|www\.)\S+~iu', '[link removed]', $content);
-        $content = preg_replace('/\+?\d(?:[\s().-]?\d){6,}/u', '[number removed]', $content);
-
-        // Full name first, then each part of it (whole words, same capitalisation).
-        $parts = array_filter(preg_split('/\s+/u', trim($student->name)), fn ($p) => mb_strlen($p) >= 3);
-        foreach ([trim($student->name), ...$parts] as $name) {
-            $content = preg_replace('/(?<![\p{L}])'.preg_quote($name, '/').'(?![\p{L}])/u', '[name]', $content);
-        }
-
-        // Keep the student's text from closing the data marker.
-        return str_ireplace(['<portfolio>', '</portfolio>'], '', $content);
     }
 
     private function clean(array $data): array

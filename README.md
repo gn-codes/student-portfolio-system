@@ -1,6 +1,6 @@
 # Student Portfolio & Career Development System
 
-A Laravel web app where students build a portfolio, track skills, see skill gaps and get **explainable, rule-based career matches**, with two **optional AI** features that keep a human in control.
+A Laravel web app where students build a portfolio, track skills, see skill gaps and get **explainable, rule-based career matches**, with a **Resume Builder** and three **optional AI** features that keep a human in control.
 
 Personal project. All names and records shown are fictional.
 
@@ -10,6 +10,7 @@ Personal project. All names and records shown are fictional.
 - **Transparent matching:** every score shows why, which skills are met or missing, and which projects demonstrate them ([rules](docs/MATCHING.md)). AI never ranks students.
 - **AI career drafting (Admin):** AI drafts a career and its skill requirements; nothing is saved until the Admin reviews and approves it.
 - **AI portfolio feedback (Student):** the student sees the exact text to be sent and must consent first.
+- **Resume Builder and AI resume review:** build a resume from your own saved records (no AI), then optionally get AI suggestions on a saved, uploaded (.docx, .txt, .pdf) or pasted resume. The AI only suggests; it never edits the resume or invents qualifications.
 - **Privacy and access control:** Admin and Student roles, per-item public visibility, private file uploads, audit log.
 
 ## Screenshots
@@ -21,6 +22,10 @@ Personal project. All names and records shown are fictional.
 |---|---|
 | ![AI suggestion review](docs/screenshots/ai-career-suggestion.png) | ![AI portfolio feedback](docs/screenshots/ai-feedback.png) |
 
+| Resume Builder | AI resume review |
+|---|---|
+| ![Resume Builder](docs/screenshots/resume-builder.png) | ![AI resume review](docs/screenshots/ai-resume-review.png) |
+
 | Dark mode | Phone layout |
 |---|---|
 | ![Dark mode](docs/screenshots/dark-mode.png) | <img src="docs/screenshots/mobile.png" alt="Phone layout" width="260"> |
@@ -31,10 +36,11 @@ The AI screenshots use sample responses for illustration.
 **Student**
 - Dashboard with charts, completion checklist and career readiness
 - Profile, educational background, skills, projects with skill evidence, achievements and certificates
+- Work experience and a Resume Builder (three templates, preview, PDF download)
 - Public portfolio with per-section and per-item visibility, plus preview
 - Career catalogue, matches, skill gaps, Calibrate Suggestions, goals, development activities
 - PDF portfolio and career reports
-- Optional AI portfolio feedback
+- Optional AI portfolio feedback and AI resume review
 
 **Admin**
 - Dashboard, student accounts (create, search, activate/deactivate, one-time password links, CSV export)
@@ -44,7 +50,7 @@ The AI screenshots use sample responses for illustration.
 **Interface:** responsive side menu, Light / Dark / device theme, account settings page.
 
 ## Tech stack
-PHP 8.3+, Laravel 13, MySQL/MariaDB (or SQLite), Blade, Bootstrap 5, vanilla JavaScript, Chart.js, DomPDF, an external AI API (optional), PHPUnit.
+PHP 8.3+, Laravel 13, MySQL/MariaDB (or SQLite), Blade, Bootstrap 5, vanilla JavaScript, Chart.js, DomPDF, an external AI API (optional), optional `smalot/pdfparser` for PDF resume upload, PHPUnit.
 
 Node.js is not needed: Bootstrap and Chart.js are included in `public/vendor`.
 
@@ -95,7 +101,7 @@ Requirements: PHP 8.3+ with `pdo_mysql` (or `pdo_sqlite`) and `zip`, and Compose
 All use your `DEMO_PASSWORD`. The demo seeder refuses to run when `APP_ENV=production`.
 
 ## AI features (optional)
-Without a key, both AI features are hidden and everything else works.
+Without a key, all AI features are hidden and everything else works.
 
 1. Create your own key at https://aistudio.google.com/apikey.
 2. Put it in `.env` only, in the AI key line at the end of the file (copied from `.env.example`).
@@ -104,11 +110,19 @@ Without a key, both AI features are hidden and everything else works.
 | Feature | What is sent to the AI provider (Google) | Safeguards |
 |---|---|---|
 | Career suggestion (Admin) | Career title and skill catalogue names | Admin edits and approves; new careers stay hidden until published |
+| Resume review (Student) | Resume text (saved resume without name, email, phone, location, links and school, or an uploaded or pasted resume with those parts masked) and, optionally, the title, description and required skills of a catalogue career | Exact text shown first; consent required; the AI never edits the resume; best-effort masking; the student checks the text before sending; 10 requests per 10 minutes; result kept only in the session |
 | Portfolio feedback (Student) | Headline, about-me, program, skills, project text, achievement titles | Preview and consent; account name, email, school, dates, links and files left out; best-effort masking; 5 requests per 10 minutes; changes nothing |
 
 Requests ask the AI service not to store the interaction (`store: false`), AI answers are validated and escaped before display, and the audit log records that a request happened, not its content.
 
 **Use fictional data only.** On the free tier Google may use submitted content to improve its products and human reviewers may read it, the API is for users 18 or older, and usage limits apply. See the [AI API terms](https://ai.google.dev/gemini-api/terms).
+
+### Resume files (optional PDF support)
+The AI Resume Review accepts `.docx` and `.txt` files out of the box. Reading `.pdf` files needs one extra package (not installed by default):
+```powershell
+composer require smalot/pdfparser
+```
+Files are only read to extract text; they are not stored. Scanned or image-only PDFs cannot be read. Without the package, the page shows a clear message and the other options keep working.
 
 ## Admin commands
 - Setup without demo data: `php artisan migrate`, `php artisan db:seed --class=CatalogueSeeder`, `php artisan app:create-admin`
@@ -133,8 +147,8 @@ Uses in-memory SQLite (needs `pdo_sqlite`) and a faked AI API. Do not run after 
 | Planned enhancement | What it would add | What exists today |
 |---|---|---|
 | Gmail integration | Automated email notifications | No email is sent; the Admin hands over password links |
-| AI-powered resume analysis | Feedback on a student's resume | AI feedback on portfolio text only |
-| Job matching | Match student skills and qualifications to job openings | Rule-based matching to career roles in the catalogue, not job openings |
+| Resume analysis against job listings | Compare a resume with a specific job posting | AI resume review against a catalogue career; no job listings |
+| Job finder using a real job-listing source | Search real openings through a legitimate listing provider and match them to student skills. Vacancies would come from the provider, never generated by AI | Rule-based matching to career roles in the catalogue, not job openings |
 | AI interview preparation | Practice questions and feedback | Not available |
 | Career progress tracking (expanded) | History and trends of readiness over time | Goals, development activities and current skill readiness |
 | External learning platform integration | Courses and learning progress from outside platforms | Learning actions written in the career catalogue |

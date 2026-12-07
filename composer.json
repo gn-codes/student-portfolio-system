@@ -80,6 +80,9 @@
             "php-http/discovery": true
         }
     },
+    "suggest": {
+        "smalot/pdfparser": "Lets the AI Resume Review read PDF resume files (composer require smalot/pdfparser)"
+    },
     "minimum-stability": "stable",
     "prefer-stable": true
 }

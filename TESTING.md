@@ -15,10 +15,11 @@ Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, 
 - A Student opening `/admin` gets 403; a deactivated account can no longer log in.
 - AI career suggestion with the real AI API: draft, partial approval, publish, visible to a student.
 - Resume Builder: saving, preview and PDF download (the Download PDF button appears only after saving).
+- AI Portfolio Feedback with the real AI API (fictional demo data), on 2026-12-07.
 - AI Resume Review with the real AI API, using the saved resume and a PDF made by the Resume Builder (PDF reading needed `smalot/pdfparser`), on 2026-12-07. Fictional data only.
 
 ## Not tested
-Apache hosting, production deployment, browsers other than Chromium-based ones, real phones, AI Portfolio Feedback against the live API, reading a Word (.docx) resume made by Word itself, and PDF files from other tools or scanned PDFs. Laravel skips CSRF checks in automated tests.
+Apache hosting, production deployment, browsers other than Chromium-based ones, real phones, reading a Word (.docx) resume made by Word itself, and PDF files from other tools or scanned PDFs. Laravel skips CSRF checks in automated tests.
 
 ## Scenarios
 "Passed" means the developer's automated or browser run. "Not automated" means the scenario is a manual check that has no recorded result.
@@ -156,7 +157,7 @@ Try T63 with your own key and fictional data only.
 
 | ID | Scenario | Expected result | Result |
 |---|---|---|---|
-| T63 | As alex, open AI Feedback, tick consent, send | Feedback shown; portfolio unchanged | Not verified with the live API (passed with a faked response) |
+| T63 | As alex, open AI Feedback, tick consent, send | Feedback shown; portfolio unchanged | Passed manually with the live API (owner, 2026-12-07); consent, masking and rate limit passed with a faked response |
 | T64 | Send without ticking consent, or with an empty portfolio (dana) | Nothing sent | Passed |
 | T65 | Type an email, phone number and own name in the bio | Masked in the preview and in the request | Passed (faked) |
 | T66 | Guest, Admin, or no API key | Not accessible; menu item hidden without key | Passed |

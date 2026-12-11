@@ -56,7 +56,7 @@ class CareerMatcher
             $missing[] = 'Choose your interests in Calibrate Suggestions.';
         }
         if (empty($user->preference?->work_areas)) {
-            $missing[] = 'Choose your preferred work areas in Calibrate Suggestions.';
+            $missing[] = 'Choose your preferred career fields in Calibrate Suggestions.';
         }
 
         return $missing;

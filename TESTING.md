@@ -19,7 +19,7 @@ Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, 
 - AI Resume Review with the real AI API, using the saved resume and a PDF made by the Resume Builder (PDF reading needed `smalot/pdfparser`), on 2026-12-07. Fictional data only.
 - Find Job Opportunities with the real AI API for a technology career and for an education career (High School Teacher), and the **Search** button on JobStreet, Indeed, LinkedIn and Jooble (each opened its own search page), December 2026.
 - Learning Advisor with the real AI API for a technology career, a civil engineering course idea and an education career; **Add to my activities** (Planned activities created); **Search to learn** on YouTube, Google, Coursera and Udemy, December 2026.
-- Admin AI career drafting from a course with the real AI API: course (BS Civil Engineering, BS Education) to career ideas, a custom career, review, publish, and the courses shown to a student; AI-suggested Work area and Interests on the review page (Education preselected, three interests), on 2026-12-10. Fictional data only.
+- Admin AI career drafting from a course with the real AI API: course (BS Civil Engineering, BS Education) to career ideas, a custom career, review, publish, and the courses shown to a student; AI-suggested Career field (called Work area before v21) and Interests on the review page (Education preselected, three interests), on 2026-12-10. Fictional data only.
 
 ## Not tested
 Apache hosting, production deployment, the Job Finder and Learning Advisor on any job or learning site not listed above, browsers other than Chromium-based ones, real phones, reading a Word (.docx) resume made by Word itself, and PDF files from other tools or scanned PDFs. Laravel skips CSRF checks in automated tests.
@@ -69,7 +69,7 @@ Apache hosting, production deployment, the Job Finder and Learning Advisor on an
 
 | ID | Scenario | Expected result | Result |
 |---|---|---|---|
-| T24 | Alex selects Design only, work area priority 5, others 0 | UI/UX Designer becomes 100% | Passed |
+| T24 | Alex selects Design only, career field priority 5, others 0 | UI/UX Designer becomes 100% | Passed |
 | T25 | All priorities 0 | Validation error | Passed |
 | T26 | Out-of-range priority or wrong option ID | Rejected | Passed |
 | T27 | Move sliders | Number beside slider updates | Passed (browser) |
@@ -226,16 +226,17 @@ Courses are information only. They are not used in matching, and every AI draft 
 | T102 | Options: add a course; edit a career and tick it; try to delete the course | Link saved; deletion blocked while in use | Passed |
 | T103 | As a student, open Careers | Each career shows its courses or "Applies to every course"; hidden careers absent | Passed; also checked by the owner |
 | T104 | As a student or guest, call the course URLs; no API key | 403, login redirect or 404; button hidden | Passed |
-| T105 | In the course draft review, check Work area and Interests | Work area preselected (or a "New work area" tick box); interests ticked; at most 2 new ones; nothing saved yet | Passed manually with the live API (owner, 2026-12-10) |
-| T106 | Untick a new work area or interest, save | The new name is not created | Passed |
-| T107 | Save a draft for an existing career | Its work area is not changed | Passed |
-| T108 | Options: look at the Work area and Interest lists after seeding | Education, Business and Finance, Public Service, Creative and Media and more interests are present | Passed |
+| T105 | In the course draft review, check Career field and Interests | Career field preselected (or a "New career field" tick box); interests ticked; at most 2 new ones; nothing saved yet | Passed manually with the live API (owner, 2026-12-10) |
+| T106 | Untick a new career field or interest, save | The new name is not created | Passed |
+| T107 | Save a draft for an existing career | Its career field is not changed | Passed |
+| T108 | Options: look at the Career field and Interest lists after seeding | Education, Business and Finance, Public Service, Creative and Media and more interests are present | Passed |
 
 ## Colour themes and buttons
 | ID | Scenario | Expected result | Result |
 |---|---|---|---|
 | T109 | Dark theme: look at the outline buttons (Find Job Opportunities, What to learn, Copy, Delete, Back, Export CSV) as student and Admin | Text and borders are easy to read; hover turns the button solid | Passed (Chromium) |
 | T110 | Switch Light, Dark and System in Settings and look at the dashboard, side menu, buttons and charts | Light: Nude accent with Mist Blue side menu. Dark: Desert Sun accent with Dark Blue side menu. Text is readable; bar charts change colour | Passed (Chromium, 1366px and 390px) |
+| T111 | Look for the label "Career field" in Admin (Careers list, Add/Edit form, AI review, Options) and as a student (Careers, Matches, Calibrate Suggestions) | The label "Career field" and a short hint are shown; no "Work area" text remains; match scores unchanged | Passed (checked in Chromium) |
 
 ## Known limitations
 - AI suggestions need internet and your own key, can be wrong, and are subject to Google's limits.

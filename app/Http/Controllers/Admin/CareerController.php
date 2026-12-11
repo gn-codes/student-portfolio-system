@@ -30,7 +30,7 @@ class CareerController extends CrudController
     {
         return [
             'Title' => fn ($r) => $r->title,
-            'Work area' => fn ($r) => $r->workArea?->name,
+            'Career field' => fn ($r) => $r->workArea?->name,
             'Courses' => fn ($r) => $r->courses()->count() ?: 'All',
             'Skills' => fn ($r) => $r->skills()->count(),
             'Status' => fn ($r) => $r->is_active ? 'Active' : 'Hidden',
@@ -47,7 +47,7 @@ class CareerController extends CrudController
             'title' => ['label' => 'Title', 'type' => 'text', 'rules' => ['required', 'string', 'max:150', Rule::unique('careers')->ignore($item?->id)]],
             'description' => ['label' => 'Role description', 'type' => 'textarea', 'rules' => 'required|string|max:3000'],
             'learning_tips' => ['label' => 'Suggested learning actions', 'type' => 'textarea', 'rules' => 'nullable|string|max:2000'],
-            'work_area_id' => ['label' => 'Work area', 'type' => 'select', 'options' => $areas, 'rules' => ['nullable', Rule::in(array_keys($areas))]],
+            'work_area_id' => ['label' => 'Career field', 'help' => 'The kind of work this career belongs to, such as Education or Healthcare.', 'type' => 'select', 'options' => $areas, 'rules' => ['nullable', Rule::in(array_keys($areas))]],
             'interests' => ['label' => 'Related interests', 'type' => 'multi', 'options' => $interests, 'rules' => 'nullable|array', 'each' => [Rule::in(array_keys($interests))]],
             'courses' => ['label' => 'Related courses', 'type' => 'multi', 'options' => $courses, 'rules' => 'nullable|array', 'each' => [Rule::in(array_keys($courses))],
                 'help' => 'Leave all unticked if this career applies to every course. Courses are for information only and do not change career match scores. Add courses under Options.'],

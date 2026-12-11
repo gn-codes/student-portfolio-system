@@ -8,7 +8,7 @@ Personal project. All names and records shown are fictional.
 
 ## Highlights
 - **Transparent matching:** every score shows why, which skills are met or missing, and which projects demonstrate them ([rules](docs/MATCHING.md)). AI never ranks students.
-- **AI career drafting (Admin):** AI drafts a career, its skill requirements, work area, interests and related courses, starting from a title or from a course; nothing is saved until the Admin reviews and approves it, and new careers stay hidden until published.
+- **AI career drafting (Admin):** AI drafts a career, its skill requirements, career field, interests and related courses, starting from a title or from a course; nothing is saved until the Admin reviews and approves it, and new careers stay hidden until published.
 - **AI portfolio feedback (Student):** the student sees the exact text to be sent and must consent first.
 - **Resume Builder and AI resume review:** build a resume from your own saved records (no AI), then optionally get AI suggestions on a saved, uploaded (.docx, .txt, .pdf) or pasted resume. The AI only suggests; it never edits the resume or invents qualifications.
 - **Find Job Opportunities and Learning Advisor (Student):** for a chosen career, AI suggests job titles, search words and what to learn (tools, skills, practice projects). These are ideas, not vacancies; buttons open the job or learning site's own search. The AI never changes skills or match scores.
@@ -31,9 +31,9 @@ Personal project. All names and records shown are fictional.
 |---|---|
 | ![Find Job Opportunities](docs/screenshots/job-finder.png) | ![Learning Advisor](docs/screenshots/learning-advisor.png) |
 
-| Career ideas from a course | Review: work area, interests, courses |
+| Career ideas from a course | Review: career field, interests, courses |
 |---|---|
-| ![Career ideas from a course](docs/screenshots/course-career-ideas.png) | ![Review with work area and interests](docs/screenshots/career-review-work-area.png) |
+| ![Career ideas from a course](docs/screenshots/course-career-ideas.png) | ![Review with career field and interests](docs/screenshots/career-review-field.png) |
 
 | Dark mode | Phone layout |
 |---|---|
@@ -49,7 +49,7 @@ The AI screenshots use sample responses for illustration.
 - Public portfolio with per-section and per-item visibility, plus preview
 - Career catalogue, matches, skill gaps, Calibrate Suggestions, goals, development activities
 - PDF portfolio and career reports
-- Career catalogue shows each career's courses, work area and interests
+- Career catalogue shows each career's courses, career field and interests
 - Optional AI portfolio feedback, AI resume review, Find Job Opportunities and Learning Advisor (add a suggestion to your own development activities)
 
 **Admin**
@@ -120,7 +120,7 @@ Without a key, all AI features are hidden and everything else works.
 
 | Feature | What is sent to the AI provider (Google) | Safeguards |
 |---|---|---|
-| Career suggestion (Admin) | Career title or course name, and skill, work area, interest and career names from the catalogue | Admin edits and approves; new careers, skills, work areas and interests are created only if ticked; new careers stay hidden until published; courses do not affect matching |
+| Career suggestion (Admin) | Career title or course name, and skill, career field, interest and career names from the catalogue | Admin edits and approves; new careers, skills, career fields and interests are created only if ticked; new careers stay hidden until published; courses do not affect matching |
 | Resume review (Student) | Resume text (saved resume without name, email, phone, location, links and school, or an uploaded or pasted resume with those parts masked) and, optionally, the title, description and required skills of a catalogue career | Exact text shown first; consent required; the AI never edits the resume; best-effort masking; the student checks the text before sending; 10 requests per 10 minutes; result kept only in the session |
 | Portfolio feedback (Student) | Headline, about-me, program, skills, project text, achievement titles | Preview and consent; account name, email, school, dates, links and files left out; best-effort masking; 5 requests per 10 minutes; changes nothing |
 

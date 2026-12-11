@@ -8,7 +8,7 @@
         <h2 class="h5">{{ $career->title }}</h2>
         <p>{{ $career->description }}</p>
         <p class="small text-muted mb-1">Courses: {{ $career->courses->pluck('name')->implode(', ') ?: 'Applies to every course' }}</p>
-        <p class="small text-muted mb-2">Work area: {{ $career->workArea?->name ?? 'Not set' }} | Interests: {{ $career->interests->pluck('name')->implode(', ') ?: 'Not set' }}</p>
+        <p class="small text-muted mb-2">Career field: {{ $career->workArea?->name ?? 'Not set' }} | Interests: {{ $career->interests->pluck('name')->implode(', ') ?: 'Not set' }}</p>
         <ul class="small">
             @forelse ($career->skills as $skill)
                 <li>{{ $skill->name }}: {{ $levels[$skill->pivot->required_level] }} ({{ $skill->pivot->is_required ? 'Required' : 'Preferred' }}). Your level: {{ $levels[$have[$skill->id] ?? 0] ?? 'not added' }}</li>

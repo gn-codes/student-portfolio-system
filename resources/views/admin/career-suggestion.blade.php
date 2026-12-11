@@ -30,24 +30,25 @@
         $suggestedInterestIds = collect($suggestion['interests'] ?? [])->pluck('id')->filter()->all();
         $newInterests = collect($suggestion['interests'] ?? [])->filter(fn ($i) => ! $i['id'])->values();
     @endphp
-    <h2 class="h5">Work area and interests</h2>
+    <h2 class="h5">Career field and interests</h2>
     <p class="small text-muted">These help match students to this career, so they can change its match score. Tick only what fits.
         New names are created only when you save.</p>
     @if ($hasArea)
-        <p class="small mb-3">This career already has the work area <strong>{{ $career->workArea?->name }}</strong>; it will not be changed.</p>
+        <p class="small mb-3">This career already has the career field <strong>{{ $career->workArea?->name }}</strong>; it will not be changed.</p>
     @else
         <div class="mb-3">
-            <label class="form-label" for="work_area_id">Work area</label>
+            <label class="form-label" for="work_area_id">Career field</label>
             <select class="form-select" id="work_area_id" name="work_area_id">
                 <option value="">None</option>
                 @foreach ($workAreas as $option)
                     <option value="{{ $option->id }}" @selected((string) ($areaSubmitted ? old('work_area_id') : ($area['id'] ?? '')) === (string) $option->id)>{{ $option->name }}</option>
                 @endforeach
             </select>
+            <div class="form-text">The kind of work this career belongs to, such as Education or Healthcare.</div>
             @if ($area && ! $area['id'])
                 <label class="form-check mt-1"><input type="hidden" name="new_work_area" value="{{ $area['name'] }}">
                     <input class="form-check-input" type="checkbox" name="add_new_work_area" value="1" @checked($areaSubmitted ? old('add_new_work_area') : true)>
-                    <span class="badge text-bg-info">New work area</span> Create "{{ $area['name'] }}" and use it</label>
+                    <span class="badge text-bg-info">New career field</span> Create "{{ $area['name'] }}" and use it</label>
             @endif
         </div>
     @endif

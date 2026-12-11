@@ -68,7 +68,7 @@ class AiWorkAreaTest extends TestCase
         $education = Category::where(['type' => 'work_area', 'name' => 'Education'])->firstOrFail();
 
         $this->actingAs($this->admin)->post('/admin/careers/suggest', ['ai_title' => 'Classroom Teacher']);
-        $page = $this->get('/admin/careers/suggestion')->assertOk()->assertSee('Work area and interests')
+        $page = $this->get('/admin/careers/suggestion')->assertOk()->assertSee('Career field and interests')
             ->assertSee('Create "Classroom Games" and use it', false)
             ->assertDontSee('Storytelling Arts')->assertDontSee('Origami'); // at most 3 interests are taken from the answer
 
@@ -133,7 +133,7 @@ class AiWorkAreaTest extends TestCase
         $education = Category::where(['type' => 'work_area', 'name' => 'Education'])->firstOrFail();
 
         $this->actingAs($this->admin)->post('/admin/careers/suggest', ['career_id' => $career->id]);
-        $this->get('/admin/careers/suggestion')->assertOk()->assertSee('already has the work area');
+        $this->get('/admin/careers/suggestion')->assertOk()->assertSee('already has the career field');
         $this->post('/admin/careers/suggestion', $this->approve(['career_id' => $career->id, 'work_area_id' => $education->id]))->assertSessionHasNoErrors();
 
         $this->assertSame($before, $career->fresh()->work_area_id);

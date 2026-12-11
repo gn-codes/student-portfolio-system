@@ -18,7 +18,7 @@ class PortfolioCompletion
             'At least 3 skills' => [$user->studentSkills()->count() >= 3, 'Skills drive your career matches.', 'student.skills.index'],
             'A project' => [$user->projects()->exists(), 'Show something you built or contributed to.', 'student.projects.index'],
             'An achievement or certificate' => [$user->achievements()->exists(), 'Add a certificate, award or activity.', 'student.achievements.index'],
-            'Career preferences' => [$user->preference()->exists(), 'Choose interests and work areas.', 'student.calibrate'],
+            'Career preferences' => [$user->preference()->exists(), 'Choose interests and career fields.', 'student.calibrate'],
             'A career goal' => [$user->careerGoals()->exists(), 'Pick a career to work towards.', 'student.careers'],
         ];
         $checklist = collect($items)->map(fn ($item, $label) => ['label' => $label, 'done' => $item[0], 'tip' => $item[1], 'route' => $item[2]])->values();

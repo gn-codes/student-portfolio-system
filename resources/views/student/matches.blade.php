@@ -17,7 +17,7 @@
         <div class="small mb-2"><strong>Why:</strong>
             @isset($match['components']['skills']) Skills {{ $match['components']['skills'] }}%. @endisset
             @isset($match['components']['interests']) Interests {{ $match['components']['interests'] }}%{{ $match['shared_interests'] ? ' ('.implode(', ', $match['shared_interests']).')' : '' }}. @endisset
-            @isset($match['components']['work_area']) {{ $match['area_matches'] ? 'Matches' : 'Does not match' }} your preferred work areas ({{ $match['career']->workArea?->name }}). @endisset
+            @isset($match['components']['work_area']) {{ $match['area_matches'] ? 'Matches' : 'Does not match' }} your preferred career fields ({{ $match['career']->workArea?->name }}). @endisset
         </div>
         <ul class="small">@foreach ($match['summary'] as $line)<li>{{ $line }}</li>@endforeach</ul>
         <div class="row">

@@ -15,11 +15,11 @@ class CategoryController extends CrudController
 {
     protected const AUDIT = 'option';
 
-    protected string $title = 'Interests, Work Areas and Courses';
+    protected string $title = 'Interests, Career Fields and Courses';
 
     protected string $route = 'admin.categories';
 
-    private const TYPES = ['interest' => 'Interest', 'work_area' => 'Work area', 'course' => 'Course'];
+    private const TYPES = ['interest' => 'Interest', 'work_area' => 'Career field', 'course' => 'Course'];
 
     protected function query()
     {

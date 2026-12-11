@@ -11,6 +11,7 @@ Levels: 1 Beginner, 2 Basic, 3 Intermediate, 4 Advanced.
 - Default bands: Strong >= 75, Moderate >= 50, Developing >= 25, Low < 25.
 - The Admin can change skill weights and band thresholds under Settings. Examples below use the defaults.
 - No scores are shown when the student has no skills, interests and work areas.
+- Courses linked to careers (Admin) are for information only. Matching does not read them.
 - Each match explains skills met, partly met and missing, and names projects that demonstrate them. Project evidence is informational and does not change the score.
 - Skill readiness (goals) uses the Skills component only.
 

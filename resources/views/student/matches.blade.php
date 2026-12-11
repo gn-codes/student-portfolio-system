@@ -30,13 +30,19 @@
             @endforeach
         </div>
         @if ($match['suggestions'])<h3 class="h6">Suggested actions</h3><ul class="small">@foreach ($match['suggestions'] as $step)<li>{{ $step }}</li>@endforeach</ul>@endif
-        @if (in_array($match['career']->id, $goalIds))
-            <div><span class="badge text-bg-success">In your goals</span></div>
-        @else
-            <form method="POST" action="{{ route('student.matches.goal') }}">@csrf
-                <input type="hidden" name="career_id" value="{{ $match['career']->id }}">
-                <button class="btn btn-sm btn-outline-primary">Add as career goal</button></form>
-        @endif
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            @if (in_array($match['career']->id, $goalIds))
+                <span class="badge text-bg-success">In your goals</span>
+            @else
+                <form method="POST" action="{{ route('student.matches.goal') }}">@csrf
+                    <input type="hidden" name="career_id" value="{{ $match['career']->id }}">
+                    <button class="btn btn-sm btn-outline-primary">Add as career goal</button></form>
+            @endif
+            @if ($aiEnabled)
+                <a class="btn btn-sm btn-outline-primary" href="{{ route('student.jobs', $match['career']) }}">Find Job Opportunities</a>
+                <a class="btn btn-sm btn-outline-secondary" href="{{ route('student.learning', ['career' => $match['career']->id]) }}">What to learn</a>
+            @endif
+        </div>
     </div>
 @endforeach
 @endsection

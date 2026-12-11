@@ -23,6 +23,79 @@
     <div class="mb-3"><label class="form-label" for="learning_tips">Suggested learning actions</label>
         <textarea class="form-control" id="learning_tips" name="learning_tips" rows="4">{{ old('learning_tips', $suggestion['learning_tips']) }}</textarea></div>
 
+    @php
+        $area = $suggestion['work_area'] ?? null;
+        $hasArea = $career && $career->work_area_id;
+        $areaSubmitted = old('title') !== null || old('work_area_id') !== null || old('add_new_work_area') !== null;
+        $suggestedInterestIds = collect($suggestion['interests'] ?? [])->pluck('id')->filter()->all();
+        $newInterests = collect($suggestion['interests'] ?? [])->filter(fn ($i) => ! $i['id'])->values();
+    @endphp
+    <h2 class="h5">Work area and interests</h2>
+    <p class="small text-muted">These help match students to this career, so they can change its match score. Tick only what fits.
+        New names are created only when you save.</p>
+    @if ($hasArea)
+        <p class="small mb-3">This career already has the work area <strong>{{ $career->workArea?->name }}</strong>; it will not be changed.</p>
+    @else
+        <div class="mb-3">
+            <label class="form-label" for="work_area_id">Work area</label>
+            <select class="form-select" id="work_area_id" name="work_area_id">
+                <option value="">None</option>
+                @foreach ($workAreas as $option)
+                    <option value="{{ $option->id }}" @selected((string) ($areaSubmitted ? old('work_area_id') : ($area['id'] ?? '')) === (string) $option->id)>{{ $option->name }}</option>
+                @endforeach
+            </select>
+            @if ($area && ! $area['id'])
+                <label class="form-check mt-1"><input type="hidden" name="new_work_area" value="{{ $area['name'] }}">
+                    <input class="form-check-input" type="checkbox" name="add_new_work_area" value="1" @checked($areaSubmitted ? old('add_new_work_area') : true)>
+                    <span class="badge text-bg-info">New work area</span> Create "{{ $area['name'] }}" and use it</label>
+            @endif
+        </div>
+    @endif
+    <div class="mb-3">
+        <div class="form-label">Interests</div>
+        @foreach ($interestOptions as $option)
+            <label class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="interests[]" value="{{ $option->id }}"
+                    @checked($areaSubmitted ? in_array($option->id, old('interests', [])) : in_array($option->id, $suggestedInterestIds))> {{ $option->name }}
+            </label>
+        @endforeach
+        @foreach ($newInterests as $i => $interest)
+            <div class="form-check mt-1">
+                <input type="hidden" name="new_interests[{{ $i }}][name]" value="{{ $interest['name'] }}">
+                <label class="form-check-label"><input class="form-check-input" type="checkbox" name="new_interests[{{ $i }}][include]" value="1"
+                    @checked($areaSubmitted ? old("new_interests.$i.include") : true)>
+                    <span class="badge text-bg-info">New interest</span> Create "{{ $interest['name'] }}" and use it</label>
+            </div>
+        @endforeach
+    </div>
+
+    <h2 class="h5">Related courses</h2>
+    <p class="small text-muted">Tick the courses this career fits. Leave all unticked if it applies to every course. Courses are for information only and
+        do not change career match scores.@if ($career) Courses you tick are added to the ones it already has.@endif</p>
+    @php
+        $startId = $suggestion['course']['id'] ?? null;
+        $linked = $career ? $career->courses->pluck('id')->all() : [];
+        $submitted = old('title') !== null || old('courses') !== null;
+    @endphp
+    <div class="mb-3">
+        @forelse ($courses as $course)
+            <label class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="courses[]" value="{{ $course->id }}"
+                    @checked($submitted ? in_array($course->id, old('courses', [])) : (! $career && $startId === $course->id))
+                    @disabled(in_array($course->id, $linked))> {{ $course->name }}@if (in_array($course->id, $linked)) (already linked)@endif
+            </label>
+        @empty
+            <span class="text-muted small">No courses yet.</span>
+        @endforelse
+        @if (! $startId && ! empty($suggestion['course']['name']))
+            <div class="form-check mt-1">
+                <input type="hidden" name="new_course" value="{{ $suggestion['course']['name'] }}">
+                <label class="form-check-label"><input class="form-check-input" type="checkbox" name="add_new_course" value="1"
+                    @checked($submitted ? old('add_new_course') : ! $career)> Also add the new course "{{ $suggestion['course']['name'] }}" and link it</label>
+            </div>
+        @endif
+    </div>
+
     <h2 class="h5">Suggested skills</h2>
     @foreach ($suggestion['skills'] as $i => $skill)
         @php

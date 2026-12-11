@@ -42,6 +42,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::controller(Admin\CareerSuggestionController::class)->group(function () {
         Route::post('/careers/suggest', 'store')->middleware('throttle:10,1,ai')->name('careers.suggest');
+        Route::post('/careers/course-ideas', 'courseIdeas')->middleware('throttle:10,1,ai')->name('careers.course-ideas.request');
+        Route::get('/careers/course-ideas', 'showCourseIdeas')->name('careers.course-ideas');
         Route::get('/careers/suggestion', 'show')->name('careers.suggestion');
         Route::post('/careers/suggestion', 'apply')->name('careers.suggestion.apply');
         Route::delete('/careers/suggestion', 'destroy')->name('careers.suggestion.discard');
@@ -68,6 +70,13 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::get('/resume/review', [Student\ResumeReviewController::class, 'show'])->name('review');
     Route::post('/resume/review/upload', [Student\ResumeReviewController::class, 'upload'])->middleware('throttle:10,10,ai-review-upload')->name('review.upload');
     Route::post('/resume/review', [Student\ResumeReviewController::class, 'store'])->middleware('throttle:10,10,ai-review')->name('review.request');
+    Route::get('/jobs/{career}', [Student\JobFinderController::class, 'show'])->name('jobs');
+    Route::post('/jobs/{career}', [Student\JobFinderController::class, 'store'])->middleware('throttle:5,10,ai-jobs')->name('jobs.request');
+    Route::get('/jobs/{career}/open', [Student\JobFinderController::class, 'open'])->name('jobs.open');
+    Route::get('/learning', [Student\LearningController::class, 'show'])->name('learning');
+    Route::post('/learning', [Student\LearningController::class, 'store'])->middleware('throttle:5,10,ai-learning')->name('learning.request');
+    Route::get('/learning/open', [Student\LearningController::class, 'open'])->name('learning.open');
+    Route::post('/learning/activity', [Student\LearningController::class, 'addActivity'])->name('learning.activity');
     Route::get('/calibrate', [$portfolio, 'calibrate'])->name('calibrate');
     Route::put('/calibrate', [$portfolio, 'saveCalibration'])->name('calibrate.save');
     Route::get('/careers', [$portfolio, 'careers'])->name('careers');

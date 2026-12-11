@@ -18,6 +18,8 @@ return [
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL') ?: 'gemini-3.5-flash',
+        'retry_wait' => (int) env('GEMINI_RETRY_WAIT', 2000),
+        'timeout' => max(10, min(180, (int) (env('GEMINI_TIMEOUT') ?: 60))),
     ],
 
     'postmark' => [

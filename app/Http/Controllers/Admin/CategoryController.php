@@ -15,11 +15,11 @@ class CategoryController extends CrudController
 {
     protected const AUDIT = 'option';
 
-    protected string $title = 'Interests and Work Areas';
+    protected string $title = 'Interests, Work Areas and Courses';
 
     protected string $route = 'admin.categories';
 
-    private const TYPES = ['interest' => 'Interest', 'work_area' => 'Work area'];
+    private const TYPES = ['interest' => 'Interest', 'work_area' => 'Work area', 'course' => 'Course'];
 
     protected function query()
     {
@@ -50,6 +50,7 @@ class CategoryController extends CrudController
     {
         $used = Career::where('work_area_id', $item->id)->exists()
             || DB::table('career_category')->where('category_id', $item->id)->exists()
+            || DB::table('career_course')->where('category_id', $item->id)->exists()
             || CareerPreference::all()->contains(fn ($p) => in_array($item->id, array_map('intval', array_merge($p->interests, $p->work_areas)), true));
 
         return $used ? 'This option is in use and cannot be deleted.' : null;

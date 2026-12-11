@@ -1,6 +1,6 @@
 # Student Portfolio & Career Development System
 
-A Laravel web app where students build a portfolio, track skills, see skill gaps and get **explainable, rule-based career matches**, with a **Resume Builder** and three **optional AI** features that keep a human in control.
+A Laravel web app where students build a portfolio, track skills, see skill gaps and get **explainable, rule-based career matches**, with a **Resume Builder** and **optional AI** features (career drafting, portfolio feedback, resume review, job-search ideas and a learning advisor) that keep a human in control.
 
 Personal project. All names and records shown are fictional.
 
@@ -8,9 +8,10 @@ Personal project. All names and records shown are fictional.
 
 ## Highlights
 - **Transparent matching:** every score shows why, which skills are met or missing, and which projects demonstrate them ([rules](docs/MATCHING.md)). AI never ranks students.
-- **AI career drafting (Admin):** AI drafts a career and its skill requirements; nothing is saved until the Admin reviews and approves it.
+- **AI career drafting (Admin):** AI drafts a career, its skill requirements, work area, interests and related courses, starting from a title or from a course; nothing is saved until the Admin reviews and approves it, and new careers stay hidden until published.
 - **AI portfolio feedback (Student):** the student sees the exact text to be sent and must consent first.
 - **Resume Builder and AI resume review:** build a resume from your own saved records (no AI), then optionally get AI suggestions on a saved, uploaded (.docx, .txt, .pdf) or pasted resume. The AI only suggests; it never edits the resume or invents qualifications.
+- **Find Job Opportunities and Learning Advisor (Student):** for a chosen career, AI suggests job titles, search words and what to learn (tools, skills, practice projects). These are ideas, not vacancies; buttons open the job or learning site's own search. The AI never changes skills or match scores.
 - **Privacy and access control:** Admin and Student roles, per-item public visibility, private file uploads, audit log.
 
 ## Screenshots
@@ -26,6 +27,14 @@ Personal project. All names and records shown are fictional.
 |---|---|
 | ![Resume Builder](docs/screenshots/resume-builder.png) | ![AI resume review](docs/screenshots/ai-resume-review.png) |
 
+| Find Job Opportunities | Learning Advisor |
+|---|---|
+| ![Find Job Opportunities](docs/screenshots/job-finder.png) | ![Learning Advisor](docs/screenshots/learning-advisor.png) |
+
+| Career ideas from a course | Review: work area, interests, courses |
+|---|---|
+| ![Career ideas from a course](docs/screenshots/course-career-ideas.png) | ![Review with work area and interests](docs/screenshots/career-review-work-area.png) |
+
 | Dark mode | Phone layout |
 |---|---|
 | ![Dark mode](docs/screenshots/dark-mode.png) | <img src="docs/screenshots/mobile.png" alt="Phone layout" width="260"> |
@@ -40,14 +49,15 @@ The AI screenshots use sample responses for illustration.
 - Public portfolio with per-section and per-item visibility, plus preview
 - Career catalogue, matches, skill gaps, Calibrate Suggestions, goals, development activities
 - PDF portfolio and career reports
-- Optional AI portfolio feedback and AI resume review
+- Career catalogue shows each career's courses, work area and interests
+- Optional AI portfolio feedback, AI resume review, Find Job Opportunities and Learning Advisor (add a suggestion to your own development activities)
 
 **Admin**
 - Dashboard, student accounts (create, search, activate/deactivate, one-time password links, CSV export)
 - Career, skill and option catalogue; matching rules; optional self-registration; audit log
-- Optional AI-drafted career suggestions
+- Optional AI-drafted career suggestions, from a career title or from a course (courses are information only and do not affect matching)
 
-**Interface:** responsive side menu, Light / Dark / device theme, account settings page.
+**Interface:** responsive side menu, Light (Nude and Mist Blue) / Dark (Desert Sun and Dark Blue) / device theme, account settings page.
 
 ## Tech stack
 PHP 8.3+, Laravel 13, MySQL/MariaDB (or SQLite), Blade, Bootstrap 5, vanilla JavaScript, Chart.js, DomPDF, an external AI API (optional), optional `smalot/pdfparser` for PDF resume upload, PHPUnit.
@@ -77,7 +87,7 @@ Requirements: PHP 8.3+ with `pdo_mysql` (or `pdo_sqlite`) and `zip`, and Compose
    DEMO_PASSWORD=
    ```
    Type your own password (8+ characters) after `DEMO_PASSWORD=`. If blank, a random one is printed once. A blank database root password is acceptable only on a local machine.
-5. Create the tables and demo data, then run:
+5. Create the tables and demo data, then run (if you are updating an older copy, run `php artisan migrate` and `php artisan db:seed --class=CatalogueSeeder` instead):
    ```powershell
    php artisan migrate --seed
    php artisan serve
@@ -105,13 +115,17 @@ Without a key, all AI features are hidden and everything else works.
 
 1. Create your own key at https://aistudio.google.com/apikey.
 2. Put it in `.env` only, in the AI key line at the end of the file (copied from `.env.example`).
-3. Run `php artisan config:clear` and restart the server.
+3. Optional: `GEMINI_MODEL` (the model name) and `GEMINI_TIMEOUT` (seconds to wait, 10 to 180) are in the same file. If Google is briefly overloaded (HTTP 503), the app retries twice before showing a message.
+4. Run `php artisan config:clear` and restart the server.
 
 | Feature | What is sent to the AI provider (Google) | Safeguards |
 |---|---|---|
-| Career suggestion (Admin) | Career title and skill catalogue names | Admin edits and approves; new careers stay hidden until published |
+| Career suggestion (Admin) | Career title or course name, and skill, work area, interest and career names from the catalogue | Admin edits and approves; new careers, skills, work areas and interests are created only if ticked; new careers stay hidden until published; courses do not affect matching |
 | Resume review (Student) | Resume text (saved resume without name, email, phone, location, links and school, or an uploaded or pasted resume with those parts masked) and, optionally, the title, description and required skills of a catalogue career | Exact text shown first; consent required; the AI never edits the resume; best-effort masking; the student checks the text before sending; 10 requests per 10 minutes; result kept only in the session |
 | Portfolio feedback (Student) | Headline, about-me, program, skills, project text, achievement titles | Preview and consent; account name, email, school, dates, links and files left out; best-effort masking; 5 requests per 10 minutes; changes nothing |
+
+| Find Job Opportunities (Student) | The chosen career (title, description, match band), the student's program, year level, skills, project and work experience text (no organisation names), up to 8 achievement titles | Exact text shown first; consent required; titles are search ideas, not vacancies; the place is only used in the search link; 5 requests per 10 minutes; result kept only in the session; changes nothing |
+| Learning Advisor (Student) | Same kind of text as above, plus the skills missing for the chosen career | Same safeguards; the student chooses what to add to their own activities; skills and match scores never change |
 
 Requests ask the AI service not to store the interaction (`store: false`), AI answers are validated and escaped before display, and the audit log records that a request happened, not its content.
 
@@ -148,10 +162,10 @@ Uses in-memory SQLite (needs `pdo_sqlite`) and a faked AI API. Do not run after 
 |---|---|---|
 | Gmail integration | Automated email notifications | No email is sent; the Admin hands over password links |
 | Resume analysis against job listings | Compare a resume with a specific job posting | AI resume review against a catalogue career; no job listings |
-| Job finder using a real job-listing source | Search real openings through a legitimate listing provider and match them to student skills. Vacancies would come from the provider, never generated by AI | Rule-based matching to career roles in the catalogue, not job openings |
+| Job finder using a real job-listing source | Show real openings inside the app through a legitimate listing provider and match them to student skills. Vacancies would come from the provider, never generated by AI | AI search ideas and buttons that open JobStreet, Indeed, LinkedIn or Jooble search pages; no job listings are fetched or stored |
 | AI interview preparation | Practice questions and feedback | Not available |
 | Career progress tracking (expanded) | History and trends of readiness over time | Goals, development activities and current skill readiness |
-| External learning platform integration | Courses and learning progress from outside platforms | Learning actions written in the career catalogue |
+| External learning platform integration | Courses and learning progress from outside platforms | AI learning ideas with search buttons for YouTube, Google, Coursera and Udemy; no course data or progress is imported |
 
 ## Notes
 - Uploads are stored in `storage/app/private` and downloadable only by their owner.
@@ -168,6 +182,8 @@ Uses in-memory SQLite (needs `pdo_sqlite`) and a faked AI API. Do not run after 
 | No application encryption key | `php artisan key:generate` |
 | `.env` change ignored | `php artisan config:clear`, restart server |
 | No AI buttons | Add the AI key to `.env`, clear config, restart |
+| AI says it is unavailable or times out | Google may be busy; wait and retry. You can raise `GEMINI_TIMEOUT` or try another `GEMINI_MODEL` in `.env`, then `php artisan config:clear` |
+| Table `career_course` does not exist | Run `php artisan migrate` |
 | AI cannot connect (`cURL error 60` in the log) | Set `curl.cainfo` in php.ini to a CA bundle; do not disable certificate checks |
 
 ## Third-party

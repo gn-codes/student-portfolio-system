@@ -4,10 +4,10 @@
 ```
 php artisan test
 ```
-67 tests, 562 assertions, all passing on 2026-12-07 (Linux, PHP 8.3.6, in-memory SQLite). The AI API is always faked in tests, so they need no key and make no external requests.
+103 tests, 821 assertions, all passing on 2026-12-11 (Linux, PHP 8.3.6, in-memory SQLite). The AI API is always faked in tests, so they need no key and make no external requests.
 
 ## Browser checks (developer)
-Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, project create/delete, calibration, one-time link, password change, deactivation, menu, drawer and themes. The AI screens, the Resume Builder and the resume upload were checked with a local stand-in for the AI service.
+Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, project create/delete, calibration, one-time link, password change, deactivation, menu, drawer and themes. The AI screens (including Job Finder, Learning Advisor and course drafting), the Resume Builder and the resume upload were checked with a local stand-in for the AI service. The Light and Dark colour themes and the phone layout (390px, no sideways scrolling) were checked on 2026-12-11.
 
 ## Manual checks by the project owner (Windows 11, XAMPP, MariaDB)
 - Installation, migrations and demo data.
@@ -17,9 +17,12 @@ Chromium at 1366px and 375px against SQLite: linked pages as Student and Admin, 
 - Resume Builder: saving, preview and PDF download (the Download PDF button appears only after saving).
 - AI Portfolio Feedback with the real AI API (fictional demo data), on 2026-12-07.
 - AI Resume Review with the real AI API, using the saved resume and a PDF made by the Resume Builder (PDF reading needed `smalot/pdfparser`), on 2026-12-07. Fictional data only.
+- Find Job Opportunities with the real AI API for a technology career and for an education career (High School Teacher), and the **Search** button on JobStreet, Indeed, LinkedIn and Jooble (each opened its own search page), December 2026.
+- Learning Advisor with the real AI API for a technology career, a civil engineering course idea and an education career; **Add to my activities** (Planned activities created); **Search to learn** on YouTube, Google, Coursera and Udemy, December 2026.
+- Admin AI career drafting from a course with the real AI API: course (BS Civil Engineering, BS Education) to career ideas, a custom career, review, publish, and the courses shown to a student; AI-suggested Work area and Interests on the review page (Education preselected, three interests), on 2026-12-10. Fictional data only.
 
 ## Not tested
-Apache hosting, production deployment, browsers other than Chromium-based ones, real phones, reading a Word (.docx) resume made by Word itself, and PDF files from other tools or scanned PDFs. Laravel skips CSRF checks in automated tests.
+Apache hosting, production deployment, the Job Finder and Learning Advisor on any job or learning site not listed above, browsers other than Chromium-based ones, real phones, reading a Word (.docx) resume made by Word itself, and PDF files from other tools or scanned PDFs. Laravel skips CSRF checks in automated tests.
 
 ## Scenarios
 "Passed" means the developer's automated or browser run. "Not automated" means the scenario is a manual check that has no recorded result.
@@ -192,8 +195,51 @@ Try T75 with your own key and fictional data only.
 | T83 | Upload a PDF | Works only if `smalot/pdfparser` is installed; otherwise a clear message | Passed manually (owner, PDF made by the Resume Builder, 2026-12-07); other PDFs not tried |
 | T84 | A resume line "Student Assistant" when the account name contains the word Student (as in the demo accounts) | Common words like Student and Assistant are not replaced; the name still is | Passed |
 
+## Find Job Opportunities and Learning Advisor (optional)
+The AI gives search ideas only. It does not return vacancies, and no job-listing service is used. Results are not saved and never change skills or match scores.
+
+| ID | Scenario | Expected result | Result |
+|---|---|---|---|
+| T85 | As alex, Matches, Find Job Opportunities, tick consent, generate | Titles, related positions, keywords, level and work setup shown; a note says they are not vacancies | Passed manually with the live API (owner, December 2026) |
+| T86 | Open the page without consent; as dana (little data); for a hidden career | Nothing sent; message or 404 | Passed |
+| T87 | Check the "What will be sent" text | No name, email, school, organisation, dates or links; "Student Assistant" stays as written | Passed (faked) |
+| T88 | Pick a title, a job site and a place, click Search | The site's own search page opens in a new tab with the title and place | Passed manually on JobStreet, Indeed, LinkedIn and Jooble (owner, December 2026) |
+| T89 | Try a title that was not suggested, or another site name in the URL | No redirect to any other address | Passed |
+| T90 | Generate for two different careers | Different suggestions; matches and scores unchanged | Passed (faked); live run for a technology and an education career (owner) |
+| T91 | Learning Advisor: choose a career with a low match, tick consent, generate | Tools, skills and projects grouped as High priority, Recommended, Optional with reasons | Passed manually with the live API (owner, December 2026) |
+| T92 | Click Add to my activities on a suggestion, twice | One Planned activity in your own list; skills and scores unchanged | Passed; also done manually (owner) |
+| T93 | Another student or a guest tries to add a suggestion; no key set | Not possible; menu items hidden | Passed |
+| T94 | Request more than 5 times in 10 minutes | Blocked (429) | Passed (faked) |
+| T95 | In Learning Advisor, pick a site beside a suggestion and click Search to learn | The site's own search page opens in a new tab with the suggested name; nothing else is changed | Passed manually on YouTube, Google, Coursera and Udemy (owner, December 2026) |
+| T96 | Use the AI while Google is briefly overloaded (HTTP 503) | The app retries up to two more times; a lasting overload gives a plain message; a rejected request (wrong key) is not retried | Passed (faked). A real 503 and slow responses were seen by the owner; they are reported with a plain message |
+
+## Admin: AI career drafting from a course (optional)
+Courses are information only. They are not used in matching, and every AI draft stays hidden until the Admin publishes it.
+
+| ID | Scenario | Expected result | Result |
+|---|---|---|---|
+| T97 | Careers, Add new, pick or type a course, Suggest careers for this course | List of possible careers with reasons; careers already in the catalogue are flagged; nothing saved | Passed manually with the live API (owner, December 2026) |
+| T98 | Pick one idea (or enter your own), Draft, review, tick courses, Save | Draft with description and skills; career saved as **Hidden**, linked only to the ticked courses | Passed manually with the live API (owner); faked in automated tests |
+| T99 | Save a draft with no course ticked | Career applies to every course; a typed new course is not created | Passed |
+| T100 | Type the name of an existing course in another capitalisation | The existing course is used; no duplicate | Passed |
+| T101 | Link courses to many careers, then open Student Matches | Scores and bands are exactly the same as before | Passed |
+| T102 | Options: add a course; edit a career and tick it; try to delete the course | Link saved; deletion blocked while in use | Passed |
+| T103 | As a student, open Careers | Each career shows its courses or "Applies to every course"; hidden careers absent | Passed; also checked by the owner |
+| T104 | As a student or guest, call the course URLs; no API key | 403, login redirect or 404; button hidden | Passed |
+| T105 | In the course draft review, check Work area and Interests | Work area preselected (or a "New work area" tick box); interests ticked; at most 2 new ones; nothing saved yet | Passed manually with the live API (owner, 2026-12-10) |
+| T106 | Untick a new work area or interest, save | The new name is not created | Passed |
+| T107 | Save a draft for an existing career | Its work area is not changed | Passed |
+| T108 | Options: look at the Work area and Interest lists after seeding | Education, Business and Finance, Public Service, Creative and Media and more interests are present | Passed |
+
+## Colour themes and buttons
+| ID | Scenario | Expected result | Result |
+|---|---|---|---|
+| T109 | Dark theme: look at the outline buttons (Find Job Opportunities, What to learn, Copy, Delete, Back, Export CSV) as student and Admin | Text and borders are easy to read; hover turns the button solid | Passed (Chromium) |
+| T110 | Switch Light, Dark and System in Settings and look at the dashboard, side menu, buttons and charts | Light: Nude accent with Mist Blue side menu. Dark: Desert Sun accent with Dark Blue side menu. Text is readable; bar charts change colour | Passed (Chromium, 1366px and 390px) |
+
 ## Known limitations
 - AI suggestions need internet and your own key, can be wrong, and are subject to Google's limits.
+- Job Finder and Learning Advisor give search ideas and open each site's own search page. They do not list real vacancies, and a site may change its search address later.
 - No email: password links are handed over manually.
 - No CSV import (not part of the brief).
 - AI Resume Review masking is best effort: street addresses and ID numbers are not detected, so check the text before sending.

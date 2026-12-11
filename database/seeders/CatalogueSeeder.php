@@ -28,11 +28,19 @@ class CatalogueSeeder extends Seeder
             }
         }
 
-        foreach (['interest' => ['Building software', 'Visual design', 'Working with data', 'Hardware and networks', 'Helping people', 'Writing', 'Healthcare', 'Engineering and construction', 'Hospitality and events'],
-            'work_area' => ['Software Development', 'Design', 'Data and Analytics', 'IT Operations', 'Health Services', 'Engineering', 'Hospitality']] as $type => $names) {
+        foreach (['interest' => ['Building software', 'Visual design', 'Working with data', 'Hardware and networks', 'Helping people', 'Writing', 'Healthcare', 'Engineering and construction', 'Hospitality and events',
+                'Teaching and mentoring', 'Numbers and money', 'Serving the community', 'Media and storytelling'],
+            'work_area' => ['Software Development', 'Design', 'Data and Analytics', 'IT Operations', 'Health Services', 'Engineering', 'Hospitality',
+                'Education', 'Business and Finance', 'Public Service', 'Creative and Media']] as $type => $names) {
             foreach ($names as $name) {
                 Category::firstOrCreate(compact('type', 'name'));
             }
+        }
+
+        // Courses are for information (and AI career drafting). Career matching does not use them.
+        foreach (['BS Information Technology', 'BS Computer Science', 'BS Nursing', 'BS Civil Engineering',
+            'BS Hotel and Restaurant Management', 'BS Accountancy'] as $name) {
+            Category::firstOrCreate(['type' => 'course', 'name' => $name]);
         }
 
         // title => [work area, interests, description, [skill => [level, required]]]
@@ -70,6 +78,20 @@ class CatalogueSeeder extends Seeder
                 ['Event Planning' => [3, 1], 'Communication' => [3, 1], 'Customer Service' => [3, 1], 'Teamwork' => [3, 1], 'Food and Beverage Service' => [2, 0]]],
         ];
 
+        // A career not listed here applies to every course.
+        $courseLinks = [
+            'Web Developer' => ['BS Information Technology', 'BS Computer Science'],
+            'Data Analyst' => ['BS Information Technology', 'BS Computer Science'],
+            'Network Technician' => ['BS Information Technology'],
+            'IT Support Specialist' => ['BS Information Technology'],
+            'Staff Nurse' => ['BS Nursing'],
+            'Community Health Educator' => ['BS Nursing'],
+            'Junior Civil Engineer' => ['BS Civil Engineering'],
+            'CAD Technician' => ['BS Civil Engineering'],
+            'Front Office Associate' => ['BS Hotel and Restaurant Management'],
+            'Events Coordinator' => ['BS Hotel and Restaurant Management'],
+        ];
+
         foreach ($careers as $title => [$area, $interests, $description, $needs]) {
             $career = Career::firstOrCreate(['title' => $title], [
                 'description' => $description,
@@ -86,6 +108,12 @@ class CatalogueSeeder extends Seeder
                 foreach ($needs as $skill => [$level, $required]) {
                     $career->skills()->attach(Skill::where('name', $skill)->value('id'), ['required_level' => $level, 'is_required' => $required]);
                 }
+            }
+
+            if (isset($courseLinks[$title])) {
+                $career->courses()->syncWithoutDetaching(
+                    Category::where('type', 'course')->whereIn('name', $courseLinks[$title])->pluck('id')->all()
+                );
             }
         }
     }

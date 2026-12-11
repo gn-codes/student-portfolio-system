@@ -36,6 +36,7 @@
     if ($user?->isStudent() && \App\Services\GeminiClient::enabled()) {
         $menu['My portfolio']['AI Feedback'] = ['student.feedback', 'message'];
         $menu['My portfolio']['AI Resume Review'] = ['student.review', 'check'];
+        $menu['Career']['Learning Advisor'] = ['student.learning', 'bulb'];
     }
     if ($user) {
         $menu['Account'] = ['Settings' => ['account', 'gear']];

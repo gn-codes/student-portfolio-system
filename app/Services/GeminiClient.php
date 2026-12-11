@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -31,7 +32,10 @@ class GeminiClient
         try {
             $response = Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
                 ->connectTimeout(10)
-                ->timeout(60)
+                ->timeout(config('services.gemini.timeout', 60))
+                // Google is sometimes briefly overloaded (HTTP 5xx). Up to three tries in all; never retried on a timeout.
+                ->retry(3, (int) config('services.gemini.retry_wait', 2000), fn ($e) => $e instanceof RequestException
+                    && in_array($e->response->status(), [500, 502, 503, 504], true), throw: false)
                 ->post(self::ENDPOINT, [
                     'model' => config('services.gemini.model'),
                     'input' => $prompt,

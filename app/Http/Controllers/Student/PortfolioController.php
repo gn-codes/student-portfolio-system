@@ -143,7 +143,7 @@ class PortfolioController extends Controller
         $user = $request->user();
 
         return view('student.careers', [
-            'careers' => Career::with('skills', 'interests', 'workArea')->where('is_active', true)->orderBy('title')->get(),
+            'careers' => Career::with('skills', 'interests', 'workArea', 'courses')->where('is_active', true)->orderBy('title')->get(),
             'have' => $user->studentSkills()->pluck('proficiency', 'skill_id'),
             'levels' => Skill::LEVELS,
             'goalIds' => $user->careerGoals()->pluck('career_id')->all(),
@@ -158,6 +158,7 @@ class PortfolioController extends Controller
         return view('student.matches', [
             'missingInfo' => $matcher->missingInformation($user),
             'matches' => $enough ? $matcher->matches($user) : collect(),
+            'aiEnabled' => \App\Services\GeminiClient::enabled(),
             'levels' => Skill::LEVELS,
             'goalIds' => $user->careerGoals()->pluck('career_id')->all(),
         ]);

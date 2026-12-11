@@ -20,6 +20,12 @@ class Career extends Model
         return $this->belongsToMany(Category::class, 'career_category');
     }
 
+    /** Courses this career fits. Empty means it applies to every course. Not used by career matching. */
+    public function courses()
+    {
+        return $this->belongsToMany(Category::class, 'career_course')->where('categories.type', 'course');
+    }
+
     public function workArea()
     {
         return $this->belongsTo(Category::class, 'work_area_id');
